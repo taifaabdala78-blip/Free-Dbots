@@ -22,3 +22,15 @@ Click "Run" to get started to see the results
 You can welcome to check our <b><a href="https://dboty.com">Dbot Website</a></b>, where we are posing many Free and premium Deriv Dbots each Week.
   
 Best regards, A Dbot Developer
+
+## Bulky Trader AutoBot
+
+[`Bulky-Trader-AutoBot.xml`](Bulky-Trader-AutoBot.xml) is a configurable 1-tick Rise/Fall bot for Volatility 100 Index:
+
+- Initial stake: `$0.35`
+- Profit target: `$10`
+- Stop-loss: `$20`
+- Martingale multiplier: `1.9`
+- Maximum stake: `$10`
+
+Edit the variables in D-Bot before running. Test with a demo account first.

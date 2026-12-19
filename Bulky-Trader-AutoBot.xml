@@ -1,0 +1,238 @@
+<xml xmlns="http://www.w3.org/1999/xhtml" collection="false">
+  <variables>
+    <variable type="" id="targetProfitId">target profit</variable>
+    <variable type="" id="initialStakeId">initial stake</variable>
+    <variable type="" id="stakeId">stake</variable>
+    <variable type="" id="stopLossId">stop loss</variable>
+    <variable type="" id="multiplierId">martingale multiplier</variable>
+    <variable type="" id="maxStakeId">maximum stake</variable>
+  </variables>
+  <block type="trade" id="bulkyTradeRoot" x="0" y="0">
+    <field name="MARKET_LIST">synthetic_index</field>
+    <field name="SUBMARKET_LIST">random_index</field>
+    <field name="SYMBOL_LIST">R_100</field>
+    <field name="TRADETYPECAT_LIST">callput</field>
+    <field name="TRADETYPE_LIST">risefall</field>
+    <field name="TYPE_LIST">CALL</field>
+    <field name="CANDLEINTERVAL_LIST">60</field>
+    <field name="TIME_MACHINE_ENABLED">FALSE</field>
+    <field name="RESTARTONERROR">TRUE</field>
+    <statement name="INITIALIZATION">
+      <block type="variables_set" id="setTargetProfit">
+        <field name="VAR" id="targetProfitId" variabletype="">target profit</field>
+        <value name="VALUE">
+          <block type="math_number" id="targetProfitNumber">
+            <field name="NUM">10</field>
+          </block>
+        </value>
+        <next>
+          <block type="variables_set" id="setInitialStake">
+            <field name="VAR" id="initialStakeId" variabletype="">initial stake</field>
+            <value name="VALUE">
+              <block type="math_number" id="initialStakeNumber">
+                <field name="NUM">0.35</field>
+              </block>
+            </value>
+            <next>
+              <block type="variables_set" id="setStake">
+                <field name="VAR" id="stakeId" variabletype="">stake</field>
+                <value name="VALUE">
+                  <block type="variables_get" id="getInitialStake">
+                    <field name="VAR" id="initialStakeId" variabletype="">initial stake</field>
+                  </block>
+                </value>
+                <next>
+                  <block type="variables_set" id="setStopLoss">
+                    <field name="VAR" id="stopLossId" variabletype="">stop loss</field>
+                    <value name="VALUE">
+                      <block type="math_number" id="stopLossNumber">
+                        <field name="NUM">20</field>
+                      </block>
+                    </value>
+                    <next>
+                      <block type="variables_set" id="setMultiplier">
+                        <field name="VAR" id="multiplierId" variabletype="">martingale multiplier</field>
+                        <value name="VALUE">
+                          <block type="math_number" id="multiplierNumber">
+                            <field name="NUM">1.9</field>
+                          </block>
+                        </value>
+                        <next>
+                          <block type="variables_set" id="setMaxStake">
+                            <field name="VAR" id="maxStakeId" variabletype="">maximum stake</field>
+                            <value name="VALUE">
+                              <block type="math_number" id="maxStakeNumber">
+                                <field name="NUM">10</field>
+                              </block>
+                            </value>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="SUBMARKET">
+      <block type="tradeOptions" id="bulkyTradeOptions">
+        <field name="DURATIONTYPE_LIST">t</field>
+        <field name="CURRENCY_LIST">USD</field>
+        <field name="BARRIEROFFSETTYPE_LIST">+</field>
+        <field name="SECONDBARRIEROFFSETTYPE_LIST">-</field>
+        <value name="DURATION">
+          <shadow type="math_number" id="durationNumber">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="AMOUNT">
+          <shadow type="math_number" id="amountShadow">
+            <field name="NUM">0.35</field>
+          </shadow>
+          <block type="variables_get" id="getCurrentStake">
+            <field name="VAR" id="stakeId" variabletype="">stake</field>
+          </block>
+        </value>
+      </block>
+    </statement>
+  </block>
+  <block type="before_purchase" id="bulkyBeforePurchase" x="0" y="500">
+    <statement name="BEFOREPURCHASE_STACK">
+      <block type="purchase" id="purchaseCall">
+        <field name="PURCHASE_LIST">CALL</field>
+      </block>
+    </statement>
+  </block>
+  <block type="during_purchase" id="bulkyDuringPurchase" x="0" y="650">
+    <statement name="DURING_PURCHASE_STACK">
+      <block type="controls_if" id="allowEarlySell">
+        <value name="IF0">
+          <block type="check_sell" id="checkSell"></block>
+        </value>
+      </block>
+    </statement>
+  </block>
+  <block type="after_purchase" id="bulkyAfterPurchase" x="0" y="800">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="controls_if" id="updateStakeAfterResult">
+        <mutation else="1"></mutation>
+        <value name="IF0">
+          <block type="contract_check_result" id="checkWin">
+            <field name="CHECK_RESULT">win</field>
+          </block>
+        </value>
+        <statement name="DO0">
+          <block type="variables_set" id="resetStakeAfterWin">
+            <field name="VAR" id="stakeId" variabletype="">stake</field>
+            <value name="VALUE">
+              <block type="variables_get" id="getInitialStakeAfterWin">
+                <field name="VAR" id="initialStakeId" variabletype="">initial stake</field>
+              </block>
+            </value>
+          </block>
+        </statement>
+        <statement name="ELSE">
+          <block type="controls_if" id="capStakeAfterLoss">
+            <value name="IF0">
+              <block type="logic_compare" id="stakeBelowMaximum">
+                <field name="OP">LT</field>
+                <value name="A">
+                  <block type="math_arithmetic" id="multiplyLossStake">
+                    <field name="OP">MULTIPLY</field>
+                    <value name="A">
+                      <block type="variables_get" id="getStakeForLoss">
+                        <field name="VAR" id="stakeId" variabletype="">stake</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="getMultiplier">
+                        <field name="VAR" id="multiplierId" variabletype="">martingale multiplier</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <value name="B">
+                  <block type="variables_get" id="getMaxStake">
+                    <field name="VAR" id="maxStakeId" variabletype="">maximum stake</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="variables_set" id="increaseStakeAfterLoss">
+                <field name="VAR" id="stakeId" variabletype="">stake</field>
+                <value name="VALUE">
+                  <block type="math_arithmetic" id="newLossStake">
+                    <field name="OP">MULTIPLY</field>
+                    <value name="A">
+                      <block type="variables_get" id="getStakeBeforeIncrease">
+                        <field name="VAR" id="stakeId" variabletype="">stake</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="getLossMultiplier">
+                        <field name="VAR" id="multiplierId" variabletype="">martingale multiplier</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </statement>
+          </block>
+        </statement>
+        <next>
+          <block type="controls_if" id="checkStopAndTarget">
+            <mutation else="1"></mutation>
+            <value name="IF0">
+              <block type="logic_operation" id="stopOrTargetReached">
+                <field name="OP">OR</field>
+                <value name="A">
+                  <block type="logic_compare" id="targetReached">
+                    <field name="OP">GTE</field>
+                    <value name="A">
+                      <block type="total_profit" id="currentProfitForTarget"></block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="getTargetProfit">
+                        <field name="VAR" id="targetProfitId" variabletype="">target profit</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <value name="B">
+                  <block type="logic_compare" id="stopLossReached">
+                    <field name="OP">LTE</field>
+                    <value name="A">
+                      <block type="total_profit" id="currentProfitForStopLoss"></block>
+                    </value>
+                    <value name="B">
+                      <block type="math_arithmetic" id="negativeStopLoss">
+                        <field name="OP">MINUS</field>
+                        <value name="A">
+                          <block type="math_number" id="zeroForStopLoss">
+                            <field name="NUM">0</field>
+                          </block>
+                        </value>
+                        <value name="B">
+                          <block type="variables_get" id="getStopLoss">
+                            <field name="VAR" id="stopLossId" variabletype="">stop loss</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </value>
+            <statement name="ELSE">
+              <block type="trade_again" id="tradeAgain"></block>
+            </statement>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>
