@@ -4,7 +4,7 @@
     <variable type="" id="initialStakeId">initial stake</variable>
     <variable type="" id="stakeId">stake</variable>
     <variable type="" id="stopLossId">stop loss</variable>
-    <variable type="" id="multiplierId">martingale multiplier</variable>
+    <variable type="" id="multiplierId">stake multiplier</variable>
     <variable type="" id="maxStakeId">maximum stake</variable>
   </variables>
   <block type="trade" id="bulkyTradeRoot" x="0" y="0">
@@ -51,10 +51,10 @@
                     </value>
                     <next>
                       <block type="variables_set" id="setMultiplier">
-                        <field name="VAR" id="multiplierId" variabletype="">martingale multiplier</field>
+                        <field name="VAR" id="multiplierId" variabletype="">stake multiplier</field>
                         <value name="VALUE">
                           <block type="math_number" id="multiplierNumber">
-                            <field name="NUM">1.9</field>
+                            <field name="NUM">2</field>
                           </block>
                         </value>
                         <next>
@@ -125,17 +125,68 @@
           </block>
         </value>
         <statement name="DO0">
-          <block type="variables_set" id="resetStakeAfterWin">
-            <field name="VAR" id="stakeId" variabletype="">stake</field>
-            <value name="VALUE">
-              <block type="variables_get" id="getInitialStakeAfterWin">
-                <field name="VAR" id="initialStakeId" variabletype="">initial stake</field>
+          <block type="controls_if" id="capStakeAfterWin">
+            <mutation else="1"></mutation>
+            <value name="IF0">
+              <block type="logic_compare" id="winStakeBelowMaximum">
+                <field name="OP">LT</field>
+                <value name="A">
+                  <block type="math_arithmetic" id="multiplyWinStake">
+                    <field name="OP">MULTIPLY</field>
+                    <value name="A">
+                      <block type="variables_get" id="getStakeForWin">
+                        <field name="VAR" id="stakeId" variabletype="">stake</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="getWinMultiplier">
+                        <field name="VAR" id="multiplierId" variabletype="">stake multiplier</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <value name="B">
+                  <block type="variables_get" id="getMaxStakeAfterWin">
+                    <field name="VAR" id="maxStakeId" variabletype="">maximum stake</field>
+                  </block>
+                </value>
               </block>
             </value>
+            <statement name="DO0">
+              <block type="variables_set" id="doubleStakeAfterWin">
+                <field name="VAR" id="stakeId" variabletype="">stake</field>
+                <value name="VALUE">
+                  <block type="math_arithmetic" id="newWinStake">
+                    <field name="OP">MULTIPLY</field>
+                    <value name="A">
+                      <block type="variables_get" id="getStakeBeforeWinIncrease">
+                        <field name="VAR" id="stakeId" variabletype="">stake</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="getLossOrWinMultiplier">
+                        <field name="VAR" id="multiplierId" variabletype="">stake multiplier</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </statement>
+            <statement name="ELSE">
+              <block type="variables_set" id="capWinStakeAtMaximum">
+                <field name="VAR" id="stakeId" variabletype="">stake</field>
+                <value name="VALUE">
+                  <block type="variables_get" id="getMaxStakeForWinCap">
+                    <field name="VAR" id="maxStakeId" variabletype="">maximum stake</field>
+                  </block>
+                </value>
+              </block>
+            </statement>
           </block>
         </statement>
         <statement name="ELSE">
           <block type="controls_if" id="capStakeAfterLoss">
+            <mutation else="1"></mutation>
             <value name="IF0">
               <block type="logic_compare" id="stakeBelowMaximum">
                 <field name="OP">LT</field>
@@ -149,7 +200,7 @@
                     </value>
                     <value name="B">
                       <block type="variables_get" id="getMultiplier">
-                        <field name="VAR" id="multiplierId" variabletype="">martingale multiplier</field>
+                        <field name="VAR" id="multiplierId" variabletype="">stake multiplier</field>
                       </block>
                     </value>
                   </block>
@@ -174,9 +225,19 @@
                     </value>
                     <value name="B">
                       <block type="variables_get" id="getLossMultiplier">
-                        <field name="VAR" id="multiplierId" variabletype="">martingale multiplier</field>
+                        <field name="VAR" id="multiplierId" variabletype="">stake multiplier</field>
                       </block>
                     </value>
+                  </block>
+                </value>
+              </block>
+            </statement>
+            <statement name="ELSE">
+              <block type="variables_set" id="capLossStakeAtMaximum">
+                <field name="VAR" id="stakeId" variabletype="">stake</field>
+                <value name="VALUE">
+                  <block type="variables_get" id="getMaxStakeForLossCap">
+                    <field name="VAR" id="maxStakeId" variabletype="">maximum stake</field>
                   </block>
                 </value>
               </block>
