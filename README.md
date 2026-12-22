@@ -17,10 +17,10 @@ Upload the bot you want to use in Dbot
 
 Click "Run" to get started to see the results
 
-<b>(Test all new Dbots files to Demo account before going to the real account)</b>
-  
+<b>(Test all new Dbots files to Demo account before getting to the real account)</b>
+
 You can welcome to check our <b><a href="https://dboty.com">Dbot Website</a></b>, where we are posing many Free and premium Deriv Dbots each Week.
-  
+
 Best regards, A Dbot Developer
 
 ## Bulky Trader AutoBot
@@ -30,7 +30,7 @@ Best regards, A Dbot Developer
 - Initial stake: `$0.35`
 - Profit target: `$10`
 - Stop-loss: `$20`
-- Martingale multiplier: `1.9`
+- Stake multiplier: `2.0` after wins and losses
 - Maximum stake: `$10`
 
 Edit the variables in D-Bot before running. Test with a demo account first.
