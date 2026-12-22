@@ -27,8 +27,8 @@ Best regards, A Dbot Developer
 
 [`Bulky-Trader-AutoBot.xml`](Bulky-Trader-AutoBot.xml) is a configurable 1-tick Rise/Fall bot for Volatility 100 Index:
 
-- Initial stake: `$0.35`
-- Profit target: `$10`
+- Initial stake: `$1`
+- Profit target: `$2`
 - Stop-loss: `$20`
 - Stake multiplier: `2.0` after wins and losses
 - Maximum stake: `$10`
