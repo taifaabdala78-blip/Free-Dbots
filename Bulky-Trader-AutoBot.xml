@@ -22,7 +22,7 @@
         <field name="VAR" id="targetProfitId" variabletype="">target profit</field>
         <value name="VALUE">
           <block type="math_number" id="targetProfitNumber">
-            <field name="NUM">10</field>
+            <field name="NUM">2</field>
           </block>
         </value>
         <next>
@@ -30,7 +30,7 @@
             <field name="VAR" id="initialStakeId" variabletype="">initial stake</field>
             <value name="VALUE">
               <block type="math_number" id="initialStakeNumber">
-                <field name="NUM">0.35</field>
+                <field name="NUM">1</field>
               </block>
             </value>
             <next>
@@ -90,7 +90,7 @@
         </value>
         <value name="AMOUNT">
           <shadow type="math_number" id="amountShadow">
-            <field name="NUM">0.35</field>
+            <field name="NUM">1</field>
           </shadow>
           <block type="variables_get" id="getCurrentStake">
             <field name="VAR" id="stakeId" variabletype="">stake</field>
