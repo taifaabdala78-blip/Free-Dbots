@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml xmlns="http://www.w3.org/1999/xhtml" collection="false">
+  <variables>
+    <variable type="" id="fixed_stake">Fixed Stake</variable>
+    <variable type="" id="target_profit">Target Profit</variable>
+    <variable type="" id="stop_loss">Stop Loss</variable>
+  </variables>
+  <block type="trade" id="fixed_digit_over_trade" x="0" y="0">
+    <field name="MARKET_LIST">volidx</field>
+    <field name="SUBMARKET_LIST">random_index</field>
+    <field name="SYMBOL_LIST">R_100</field>
+    <field name="TRADETYPECAT_LIST">digits</field>
+    <field name="TRADETYPE_LIST">overunder</field>
+    <field name="TYPE_LIST">both</field>
+    <field name="CANDLEINTERVAL_LIST">60</field>
+    <field name="TIME_MACHINE_ENABLED">FALSE</field>
+    <field name="RESTARTONERROR">TRUE</field>
+    <statement name="INITIALIZATION">
+      <block type="variables_set" id="set_fixed_stake">
+        <field name="VAR" id="fixed_stake" variabletype="">Fixed Stake</field>
+        <value name="VALUE">
+          <block type="math_number" id="stake_value">
+            <field name="NUM">0.35</field>
+          </block>
+        </value>
+        <next>
+          <block type="variables_set" id="set_target_profit">
+            <field name="VAR" id="target_profit" variabletype="">Target Profit</field>
+            <value name="VALUE">
+              <block type="math_number" id="target_value">
+                <field name="NUM">5</field>
+              </block>
+            </value>
+            <next>
+              <block type="variables_set" id="set_stop_loss">
+                <field name="VAR" id="stop_loss" variabletype="">Stop Loss</field>
+                <value name="VALUE">
+                  <block type="math_number" id="stop_value">
+                    <field name="NUM">10</field>
+                  </block>
+                </value>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="SUBMARKET">
+      <block type="tradeOptions" id="digit_over_option">
+        <field name="DURATIONTYPE_LIST">t</field>
+        <field name="CURRENCY_LIST">USD</field>
+        <value name="DURATION">
+          <block type="math_number" id="one_tick">
+            <field name="NUM">1</field>
+          </block>
+        </value>
+        <value name="AMOUNT">
+          <block type="variables_get" id="get_fixed_stake">
+            <field name="VAR" id="fixed_stake" variabletype="">Fixed Stake</field>
+          </block>
+        </value>
+        <value name="PREDICTION">
+          <block type="math_number" id="prediction_three">
+            <field name="NUM">3</field>
+          </block>
+        </value>
+      </block>
+    </statement>
+  </block>
+  <block type="before_purchase" id="before_digit_purchase" x="300" y="0">
+    <statement name="BEFOREPURCHASE_STACK">
+      <block type="purchase" id="buy_digit_over">
+        <field name="PURCHASE_LIST">DIGITOVER</field>
+      </block>
+    </statement>
+  </block>
+  <block type="after_purchase" id="after_digit_purchase" x="300" y="180">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="controls_if" id="check_target_profit">
+        <mutation else="1"></mutation>
+        <value name="IF0">
+          <block type="logic_compare" id="profit_at_or_above_target">
+            <field name="OP">GTE</field>
+            <value name="A">
+              <block type="total_profit" id="target_total_profit"></block>
+            </value>
+            <value name="B">
+              <block type="variables_get" id="get_target_profit">
+                <field name="VAR" id="target_profit" variabletype="">Target Profit</field>
+              </block>
+            </value>
+          </block>
+        </value>
+        <statement name="DO0">
+          <block type="text_print" id="print_target_reached">
+            <value name="TEXT">
+              <block type="text_join" id="target_message">
+                <mutation items="2"></mutation>
+                <value name="ADD0">
+                  <block type="text" id="target_message_text">
+                    <field name="TEXT">Target reached. Total profit: </field>
+                  </block>
+                </value>
+                <value name="ADD1">
+                  <block type="total_profit" id="target_message_profit"></block>
+                </value>
+              </block>
+            </value>
+          </block>
+        </statement>
+        <statement name="ELSE">
+          <block type="controls_if" id="check_stop_loss">
+            <mutation else="1"></mutation>
+            <value name="IF0">
+              <block type="logic_compare" id="profit_at_or_below_stop_loss">
+                <field name="OP">LTE</field>
+                <value name="A">
+                  <block type="total_profit" id="stop_loss_total_profit"></block>
+                </value>
+                <value name="B">
+                  <block type="math_arithmetic" id="negative_stop_loss">
+                    <field name="OP">MINUS</field>
+                    <value name="A">
+                      <block type="math_number" id="zero_before_stop_loss">
+                        <field name="NUM">0</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="get_stop_loss">
+                        <field name="VAR" id="stop_loss" variabletype="">Stop Loss</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="text_print" id="print_stop_loss">
+                <value name="TEXT">
+                  <block type="text_join" id="stop_loss_message">
+                    <mutation items="2"></mutation>
+                    <value name="ADD0">
+                      <block type="text" id="stop_loss_message_text">
+                        <field name="TEXT">Stop loss reached. Total profit: </field>
+                      </block>
+                    </value>
+                    <value name="ADD1">
+                      <block type="total_profit" id="stop_loss_message_profit"></block>
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </statement>
+            <statement name="ELSE">
+              <block type="trade_again" id="continue_fixed_stake"></block>
+            </statement>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+</xml>
